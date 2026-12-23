@@ -3,6 +3,7 @@ import "@fontsource-variable/instrument-sans";
 import type { Metadata } from "next";
 import { Hind_Siliguri } from "next/font/google";
 import { Toaster } from "sonner";
+import { AiAssistant } from "@/components/ai-assistant";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           {children}
+          <AiAssistant />
           <Toaster richColors position="top-right" />
         </ThemeProvider>
       </body>
