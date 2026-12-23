@@ -15,6 +15,7 @@ interface CustomerOrder {
   totalAmount: number;
   paymentMethod: string;
   paymentStatus: string;
+  refundStatus?: string;
   orderStatus: string;
   createdAt: string;
   storeId?: { name?: string } | null;
@@ -60,7 +61,18 @@ function CustomerOrdersBody() {
         return;
       }
       setOrders((prev) =>
-        prev.map((o) => (o._id === orderId ? { ...o, orderStatus: "cancelled" } : o)),
+        prev.map((o) =>
+          o._id === orderId
+            ? {
+                ...o,
+                orderStatus: "cancelled",
+                refundStatus:
+                  o.paymentMethod === "STRIPE" && o.paymentStatus === "Paid"
+                    ? "requested"
+                    : o.refundStatus,
+              }
+            : o,
+        ),
       );
       toast.success("Order cancelled and stock restored");
     } catch {
@@ -115,7 +127,14 @@ function CustomerOrdersBody() {
                 </td>
                 <td className="px-4 py-3 font-semibold">৳{order.totalAmount}</td>
                 <td className="px-4 py-3">
-                  {order.paymentStatus} ({order.paymentMethod})
+                  <div>
+                    {order.paymentStatus} ({order.paymentMethod})
+                  </div>
+                  {order.refundStatus && order.refundStatus !== "none" && (
+                    <span className="mt-1 inline-block rounded-[4px] bg-secondary px-2 py-0.5 text-[12px] font-semibold capitalize text-primary">
+                      Refund: {order.refundStatus}
+                    </span>
+                  )}
                 </td>
                 <td className="px-4 py-3 capitalize">
                   {order.orderStatus.replace(/_/g, " ")}
