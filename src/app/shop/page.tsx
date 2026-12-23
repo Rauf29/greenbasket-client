@@ -171,9 +171,9 @@ function ShopContent() {
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Left Sidebar */}
+        {/* Left Sidebar (sticky on desktop scroll, collapsible on mobile) */}
         <aside
-          className={`space-y-6 lg:col-span-3 ${
+          className={`min-w-0 space-y-6 lg:sticky lg:top-24 lg:col-span-3 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto ${
             mobileFiltersOpen ? "block" : "hidden lg:block"
           }`}
         >
@@ -309,7 +309,7 @@ function ShopContent() {
         </aside>
 
         {/* Right Product Grid */}
-        <section className="lg:col-span-9">
+        <section className="min-w-0 lg:col-span-9">
           {loading ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((n) => (
