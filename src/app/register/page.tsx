@@ -16,6 +16,13 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { authClient } from "@/lib/auth-client";
 import { checkPasswordStrength } from "@/lib/password";
 
@@ -138,15 +145,20 @@ export default function RegisterPage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="role">Account Role</Label>
-              <select
-                id="role"
+              <Select
                 value={role}
-                onChange={(e) => setRole(e.target.value as "customer" | "store_manager")}
-                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                onValueChange={(value) =>
+                  setRole((value as "customer" | "store_manager") ?? "customer")
+                }
               >
-                <option value="customer">Normal User (Customer)</option>
-                <option value="store_manager">Store Manager</option>
-              </select>
+                <SelectTrigger id="role" className="w-full">
+                  <SelectValue placeholder="Normal User (Customer)" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="customer">Normal User (Customer)</SelectItem>
+                  <SelectItem value="store_manager">Store Manager</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-1.5">
