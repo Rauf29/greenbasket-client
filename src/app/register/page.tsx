@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { toast } from "sonner";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -82,16 +81,12 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center bg-background px-4 py-12">
-      <div className="absolute right-4 top-4">
-        <ThemeToggle />
-      </div>
-
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
       <Card className="w-full max-w-md border-border">
         <CardHeader className="text-center">
           <Link
             href="/"
-            className="mx-auto inline-flex items-center gap-2 text-xl font-bold text-emerald-600 dark:text-emerald-400"
+            className="mx-auto inline-flex items-center gap-2 font-[family-name:var(--font-heading)] text-xl font-bold text-primary"
           >
             <Leaf className="h-6 w-6" />
             <span>GreenBasket</span>
@@ -224,11 +219,7 @@ export default function RegisterPage() {
               )}
             </div>
 
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full bg-emerald-600 text-white hover:bg-emerald-700"
-            >
+            <Button type="submit" disabled={isSubmitting} className="w-full">
               {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Register
             </Button>

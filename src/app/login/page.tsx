@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useState } from "react";
 import { toast } from "sonner";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -84,7 +83,7 @@ function LoginForm() {
       <CardHeader className="text-center">
         <Link
           href="/"
-          className="mx-auto inline-flex items-center gap-2 text-xl font-bold text-emerald-600 dark:text-emerald-400"
+          className="mx-auto inline-flex items-center gap-2 font-[family-name:var(--font-heading)] text-xl font-bold text-primary"
         >
           <Leaf className="h-6 w-6" />
           <span>GreenBasket</span>
@@ -138,11 +137,7 @@ function LoginForm() {
             </div>
           </div>
 
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full bg-emerald-600 text-white hover:bg-emerald-700"
-          >
+          <Button type="submit" disabled={isSubmitting} className="w-full">
             {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Login
           </Button>
@@ -176,10 +171,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="relative flex min-h-screen items-center justify-center bg-background px-4 py-12">
-      <div className="absolute right-4 top-4">
-        <ThemeToggle />
-      </div>
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
       <Suspense fallback={<div className="text-sm text-muted-foreground">Loading...</div>}>
         <LoginForm />
       </Suspense>
