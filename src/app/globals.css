@@ -99,4 +99,10 @@
     font-family: var(--font-heading);
     color: var(--foreground);
   }
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
 }
