@@ -4,6 +4,11 @@ import { Package } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DashboardShell } from "@/components/dashboard-shell";
+import {
+  formatOrderDateTime,
+  OrderStatusEvent,
+  OrderStatusTimeline,
+} from "@/components/order-timeline";
 import { ProtectedRoute } from "@/components/protected-route";
 import {
   Select,
@@ -20,8 +25,12 @@ interface ManagerOrder {
   totalAmount: number;
   paymentStatus: string;
   orderStatus: string;
+  statusHistory?: OrderStatusEvent[];
   createdAt: string;
+  updatedAt?: string;
   userId?: { name?: string; email?: string } | null;
+  deliveryAddress?: { name?: string; phone?: string; address?: string };
+  items?: Array<{ name: string; quantity: number }>;
 }
 
 const MANAGER_STATUS_OPTIONS = [
@@ -83,6 +92,7 @@ function ManagerOrdersBody() {
                 ...o,
                 orderStatus: json?.data?.orderStatus ?? nextStatus,
                 paymentStatus: json?.data?.paymentStatus ?? o.paymentStatus,
+                statusHistory: json?.data?.statusHistory ?? o.statusHistory,
               }
             : o,
         ),
@@ -112,8 +122,8 @@ function ManagerOrdersBody() {
         <thead className="border-b border-border bg-background text-muted-foreground">
           <tr>
             <th className="px-4 py-3 font-semibold">Order #</th>
-            <th className="px-4 py-3 font-semibold">Customer</th>
-            <th className="px-4 py-3 font-semibold">Date</th>
+            <th className="px-4 py-3 font-semibold">Customer &amp; Delivery</th>
+            <th className="px-4 py-3 font-semibold">Placed At</th>
             <th className="px-4 py-3 font-semibold">Total</th>
             <th className="px-4 py-3 font-semibold">Payment</th>
             <th className="px-4 py-3 font-semibold">Order Status</th>
@@ -123,14 +133,41 @@ function ManagerOrdersBody() {
         <tbody className="divide-y divide-border">
           {orders.map((order) => (
             <tr key={order._id}>
-              <td className="px-4 py-3 font-semibold">{order.orderNumber}</td>
-              <td className="px-4 py-3">{order.userId?.name ?? "Customer"}</td>
+              <td className="px-4 py-3">
+                <div className="font-semibold">{order.orderNumber}</div>
+                {order.items && order.items.length > 0 && (
+                  <div className="mt-0.5 text-[12px] text-muted-foreground">
+                    {order.items.map((it) => `${it.name} ×${it.quantity}`).join(", ")}
+                  </div>
+                )}
+              </td>
+              <td className="px-4 py-3">
+                <div className="font-medium">
+                  {order.deliveryAddress?.name ?? order.userId?.name ?? "Customer"}
+                </div>
+                {order.deliveryAddress?.phone && (
+                  <div className="text-[12px] text-muted-foreground">
+                    {order.deliveryAddress.phone}
+                  </div>
+                )}
+                {order.deliveryAddress?.address && (
+                  <div className="max-w-[220px] text-[12px] text-muted-foreground">
+                    {order.deliveryAddress.address}
+                  </div>
+                )}
+              </td>
               <td className="px-4 py-3 text-muted-foreground">
-                {new Date(order.createdAt).toLocaleDateString()}
+                {formatOrderDateTime(order.createdAt)}
               </td>
               <td className="px-4 py-3 font-semibold">৳{order.totalAmount}</td>
               <td className="px-4 py-3">{order.paymentStatus}</td>
-              <td className="px-4 py-3 capitalize">{order.orderStatus.replace(/_/g, " ")}</td>
+              <td className="px-4 py-3">
+                <OrderStatusTimeline
+                  currentStatus={order.orderStatus}
+                  history={order.statusHistory}
+                  fallbackUpdatedAt={order.updatedAt}
+                />
+              </td>
               <td className="px-4 py-3">
                 <Select
                   value={order.orderStatus}

@@ -5,6 +5,11 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DashboardShell } from "@/components/dashboard-shell";
+import {
+  formatOrderDateTime,
+  OrderStatusEvent,
+  OrderStatusTimeline,
+} from "@/components/order-timeline";
 import { ProtectedRoute } from "@/components/protected-route";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { publicEnv } from "@/lib/env";
@@ -17,8 +22,11 @@ interface CustomerOrder {
   paymentStatus: string;
   refundStatus?: string;
   orderStatus: string;
+  statusHistory?: OrderStatusEvent[];
   createdAt: string;
+  updatedAt?: string;
   storeId?: { name?: string } | null;
+  deliveryAddress?: { name?: string; phone?: string; address?: string };
 }
 
 function CustomerOrdersBody() {
@@ -107,7 +115,7 @@ function CustomerOrdersBody() {
           <tr>
             <th className="px-4 py-3 font-semibold">Order #</th>
             <th className="px-4 py-3 font-semibold">Store</th>
-            <th className="px-4 py-3 font-semibold">Date</th>
+            <th className="px-4 py-3 font-semibold">Placed At</th>
             <th className="px-4 py-3 font-semibold">Amount</th>
             <th className="px-4 py-3 font-semibold">Payment</th>
             <th className="px-4 py-3 font-semibold">Status</th>
@@ -121,9 +129,16 @@ function CustomerOrdersBody() {
             return (
               <tr key={order._id}>
                 <td className="px-4 py-3 font-semibold">{order.orderNumber}</td>
-                <td className="px-4 py-3">{order.storeId?.name ?? "Store"}</td>
+                <td className="px-4 py-3">
+                  <div>{order.storeId?.name ?? "Store"}</div>
+                  {order.deliveryAddress?.address && (
+                    <div className="max-w-[200px] text-[12px] text-muted-foreground">
+                      Deliver to: {order.deliveryAddress.address}
+                    </div>
+                  )}
+                </td>
                 <td className="px-4 py-3 text-muted-foreground">
-                  {new Date(order.createdAt).toLocaleDateString()}
+                  {formatOrderDateTime(order.createdAt)}
                 </td>
                 <td className="px-4 py-3 font-semibold">৳{order.totalAmount}</td>
                 <td className="px-4 py-3">
@@ -136,8 +151,12 @@ function CustomerOrdersBody() {
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-3 capitalize">
-                  {order.orderStatus.replace(/_/g, " ")}
+                <td className="px-4 py-3">
+                  <OrderStatusTimeline
+                    currentStatus={order.orderStatus}
+                    history={order.statusHistory}
+                    fallbackUpdatedAt={order.updatedAt}
+                  />
                 </td>
                 <td className="px-4 py-3">
                   {canCancel ? (

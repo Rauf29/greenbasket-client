@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { ImagePreview } from "@/components/image-preview";
 import { ProtectedRoute } from "@/components/protected-route";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +31,7 @@ function ManagerStoreBody() {
   const [editPrice, setEditPrice] = useState("");
   const [editDiscount, setEditDiscount] = useState("");
   const [editStock, setEditStock] = useState("");
+  const [editImageFile, setEditImageFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
 
   async function refreshProducts() {
@@ -70,6 +72,7 @@ function ManagerStoreBody() {
     setEditPrice(String(product.price));
     setEditDiscount(product.discountPrice ? String(product.discountPrice) : "");
     setEditStock(String(product.stock));
+    setEditImageFile(null);
   }
 
   async function handleSaveEdit(e: FormEvent<HTMLFormElement>) {
@@ -77,17 +80,20 @@ function ManagerStoreBody() {
     if (!editing) return;
     setSaving(true);
     try {
+      const formData = new FormData();
+      formData.append("price", editPrice);
+      formData.append("discountPrice", editDiscount || "");
+      formData.append("stock", editStock);
+      if (editImageFile) {
+        formData.append("imageFile", editImageFile);
+      }
+
       const res = await fetch(
         `${publicEnv.NEXT_PUBLIC_API_URL}/api/manager/products/${editing._id}`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({
-            price: Number(editPrice),
-            discountPrice: editDiscount ? Number(editDiscount) : null,
-            stock: Number(editStock),
-          }),
+          body: formData,
         },
       );
       const json = (await res.json().catch(() => null)) as {
@@ -148,7 +154,7 @@ function ManagerStoreBody() {
           className="space-y-4 rounded-[12px] border border-primary bg-card p-5"
         >
           <h3 className="text-[17px] font-bold text-foreground">Editing: {editing.name}</h3>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-1.5">
               <Label htmlFor="edit-price">Regular Price (৳)</Label>
               <Input
@@ -180,6 +186,22 @@ function ManagerStoreBody() {
                 min={0}
                 value={editStock}
                 onChange={(e) => setEditStock(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-image">New Image (Cloudinary)</Label>
+              <Input
+                id="edit-image"
+                type="file"
+                accept="image/*"
+                onChange={(e) => setEditImageFile(e.target.files?.[0] ?? null)}
+              />
+              <ImagePreview
+                file={editImageFile}
+                url={editing.image}
+                alt={editing.name}
+                shape="landscape"
+                onClearFile={() => setEditImageFile(null)}
               />
             </div>
           </div>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { toast } from "sonner";
+import { ImagePreview } from "@/components/image-preview";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -24,6 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { authClient } from "@/lib/auth-client";
+import { publicEnv } from "@/lib/env";
 import { checkPasswordStrength } from "@/lib/password";
 
 export default function RegisterPage() {
@@ -31,6 +33,7 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<"customer" | "store_manager">("customer");
   const [showPassword, setShowPassword] = useState(false);
@@ -50,11 +53,30 @@ export default function RegisterPage() {
 
     setIsSubmitting(true);
     try {
+      let resolvedImage = photoUrl.trim() || undefined;
+      if (photoFile) {
+        const fd = new FormData();
+        fd.append("imageFile", photoFile);
+        const upRes = await fetch(`${publicEnv.NEXT_PUBLIC_API_URL}/api/upload/image`, {
+          method: "POST",
+          body: fd,
+        });
+        const upJson = (await upRes.json().catch(() => null)) as {
+          data?: { url?: string };
+          error?: { message?: string };
+        } | null;
+        if (!upRes.ok || !upJson?.data?.url) {
+          toast.error(upJson?.error?.message ?? "Could not upload profile photo.");
+          return;
+        }
+        resolvedImage = upJson.data.url;
+      }
+
       const payload = {
         name: name.trim(),
         email: email.trim(),
         password,
-        image: photoUrl.trim() || undefined,
+        image: resolvedImage,
         role,
       };
 
@@ -67,8 +89,13 @@ export default function RegisterPage() {
         return;
       }
 
+      setName("");
+      setEmail("");
+      setPassword("");
+      setPhotoUrl("");
+      setPhotoFile(null);
       toast.success("Account created! Please log in to continue.");
-      router.push("/login");
+      router.replace("/login");
     } catch {
       toast.error("Something went wrong during registration.");
     } finally {
@@ -131,15 +158,28 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="photoUrl">
-                Photo URL <span className="text-xs text-muted-foreground">(optional)</span>
+              <Label htmlFor="photoFile">
+                Profile Photo <span className="text-xs text-muted-foreground">(optional)</span>
               </Label>
+              <Input
+                id="photoFile"
+                type="file"
+                accept="image/*"
+                onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
+              />
               <Input
                 id="photoUrl"
                 type="url"
                 value={photoUrl}
                 onChange={(e) => setPhotoUrl(e.target.value)}
-                placeholder="https://example.com/avatar.jpg"
+                placeholder="Or paste photo URL (https://...)"
+              />
+              <ImagePreview
+                file={photoFile}
+                url={photoUrl}
+                alt="Profile photo preview"
+                shape="circle"
+                onClearFile={() => setPhotoFile(null)}
               />
             </div>
 

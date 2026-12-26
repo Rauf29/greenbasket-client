@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { ImagePreview } from "@/components/image-preview";
 import { ProtectedRoute } from "@/components/protected-route";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +27,7 @@ interface CategoryOption {
 function AddProductBody() {
   const router = useRouter();
   const [categories, setCategories] = useState<CategoryOption[]>([]);
+  const [storeName, setStoreName] = useState("");
   const [name, setName] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [unit, setUnit] = useState("");
@@ -37,16 +39,31 @@ function AddProductBody() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [isFeatured, setIsFeatured] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [showNewCategory, setShowNewCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [creatingCategory, setCreatingCategory] = useState(false);
 
   useEffect(() => {
     let active = true;
     async function loadCategories() {
-      const res = await fetch(`${publicEnv.NEXT_PUBLIC_API_URL}/api/categories`);
-      if (!res.ok) return;
-      const json = (await res.json()) as { data?: CategoryOption[] };
-      if (active && json.data) {
-        setCategories(json.data);
-        if (json.data[0]?._id) setCategoryId(json.data[0]._id);
+      const [catRes, profRes] = await Promise.all([
+        fetch(`${publicEnv.NEXT_PUBLIC_API_URL}/api/categories`),
+        fetch(`${publicEnv.NEXT_PUBLIC_API_URL}/api/profile`, { credentials: "include" }),
+      ]);
+      if (catRes.ok) {
+        const json = (await catRes.json()) as { data?: CategoryOption[] };
+        if (active && json.data) {
+          setCategories(json.data);
+          if (json.data[0]?._id) setCategoryId(json.data[0]._id);
+        }
+      }
+      if (profRes.ok) {
+        const profJson = (await profRes.json()) as {
+          data?: { assignedStoreId?: { name?: string } | null };
+        };
+        if (active && profJson.data?.assignedStoreId?.name) {
+          setStoreName(profJson.data.assignedStoreId.name);
+        }
       }
     }
     void loadCategories();
@@ -54,6 +71,42 @@ function AddProductBody() {
       active = false;
     };
   }, []);
+
+  async function handleCreateCategory() {
+    const trimmed = newCategoryName.trim();
+    if (trimmed.length < 2) {
+      toast.error("Category name must be at least 2 characters");
+      return;
+    }
+    setCreatingCategory(true);
+    try {
+      const res = await fetch(`${publicEnv.NEXT_PUBLIC_API_URL}/api/categories`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ name: trimmed }),
+      });
+      const json = (await res.json().catch(() => null)) as {
+        data?: CategoryOption;
+        error?: { message?: string };
+      } | null;
+      if (!res.ok || !json?.data) {
+        toast.error(json?.error?.message ?? "Failed to create category");
+        return;
+      }
+      setCategories((prev) =>
+        [...prev, json.data!].sort((a, b) => a.name.localeCompare(b.name)),
+      );
+      setCategoryId(json.data._id);
+      setNewCategoryName("");
+      setShowNewCategory(false);
+      toast.success(`Category "${json.data.name}" created`);
+    } catch {
+      toast.error("Unable to create category");
+    } finally {
+      setCreatingCategory(false);
+    }
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -104,6 +157,19 @@ function AddProductBody() {
       onSubmit={handleSubmit}
       className="max-w-2xl space-y-5 rounded-[12px] border border-border bg-card p-6"
     >
+      {storeName && (
+        <div className="space-y-1.5">
+          <Label htmlFor="prod-store">Store Name</Label>
+          <Input
+            id="prod-store"
+            value={storeName}
+            readOnly
+            disabled
+            className="h-11 rounded-[8px] bg-secondary/50"
+          />
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="prod-name">Product Name</Label>
@@ -118,10 +184,21 @@ function AddProductBody() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="prod-category">Category</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="prod-category">Category</Label>
+            <button
+              type="button"
+              onClick={() => setShowNewCategory((prev) => !prev)}
+              className="cursor-pointer text-[12px] font-semibold text-primary hover:underline"
+            >
+              {showNewCategory ? "Cancel" : "+ New Category"}
+            </button>
+          </div>
           <Select value={categoryId} onValueChange={(v) => setCategoryId(v ?? "")}>
             <SelectTrigger id="prod-category" className="w-full">
-              <SelectValue placeholder="Select category" />
+              <SelectValue placeholder="Select category">
+                {categories.find((cat) => cat._id === categoryId)?.name ?? "Select category"}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {categories.map((cat) => (
@@ -131,6 +208,25 @@ function AddProductBody() {
               ))}
             </SelectContent>
           </Select>
+          {showNewCategory && (
+            <div className="mt-2 flex gap-2">
+              <Input
+                type="text"
+                value={newCategoryName}
+                onChange={(e) => setNewCategoryName(e.target.value)}
+                placeholder="e.g. Organic Honey"
+                className="h-9 rounded-[8px]"
+              />
+              <Button
+                type="button"
+                size="sm"
+                disabled={creatingCategory}
+                onClick={handleCreateCategory}
+              >
+                {creatingCategory ? "Adding..." : "Create"}
+              </Button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -206,6 +302,13 @@ function AddProductBody() {
           onChange={(e) => setImageUrl(e.target.value)}
           placeholder="https://..."
           className="h-11 rounded-[8px]"
+        />
+        <ImagePreview
+          file={imageFile}
+          url={imageUrl}
+          alt="Product image preview"
+          shape="landscape"
+          onClearFile={() => setImageFile(null)}
         />
       </div>
 

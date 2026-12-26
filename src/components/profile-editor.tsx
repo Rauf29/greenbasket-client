@@ -3,6 +3,7 @@
 import { Loader2, User } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { ImagePreview } from "@/components/image-preview";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,6 +21,7 @@ export function ProfileEditor() {
   const [profile, setProfile] = useState<UserProfileData | null>(null);
   const [name, setName] = useState("");
   const [image, setImage] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -53,11 +55,32 @@ export function ProfileEditor() {
     e.preventDefault();
     setSaving(true);
     try {
+      let resolvedImage = image.trim();
+      if (imageFile) {
+        const fd = new FormData();
+        fd.append("imageFile", imageFile);
+        const upRes = await fetch(`${publicEnv.NEXT_PUBLIC_API_URL}/api/upload/image`, {
+          method: "POST",
+          body: fd,
+        });
+        const upJson = (await upRes.json().catch(() => null)) as {
+          data?: { url?: string };
+          error?: { message?: string };
+        } | null;
+        if (!upRes.ok || !upJson?.data?.url) {
+          toast.error(upJson?.error?.message ?? "Failed to upload photo");
+          return;
+        }
+        resolvedImage = upJson.data.url;
+        setImage(resolvedImage);
+        setImageFile(null);
+      }
+
       const res = await fetch(`${publicEnv.NEXT_PUBLIC_API_URL}/api/profile`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ name: name.trim(), image: image.trim() }),
+        body: JSON.stringify({ name: name.trim(), image: resolvedImage }),
       });
 
       const json = (await res.json().catch(() => null)) as {
@@ -122,7 +145,24 @@ export function ProfileEditor() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="profile-image">Photo URL</Label>
+          <Label htmlFor="profile-file">Upload New Photo (Cloudinary)</Label>
+          <Input
+            id="profile-file"
+            type="file"
+            accept="image/*"
+            onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
+            className="h-11 rounded-[8px]"
+          />
+          <ImagePreview
+            file={imageFile}
+            alt="New profile photo preview"
+            shape="circle"
+            onClearFile={() => setImageFile(null)}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="profile-image">Or Photo URL</Label>
           <Input
             id="profile-image"
             type="url"

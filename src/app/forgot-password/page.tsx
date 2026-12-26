@@ -33,7 +33,7 @@ export default function ForgotPasswordPage() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             email: email.trim(),
-            redirectTo: `${window.location.origin}/login`,
+            redirectTo: `${window.location.origin}/reset-password`,
           }),
         },
       );
@@ -69,8 +69,21 @@ export default function ForgotPasswordPage() {
 
         <CardContent>
           {sent ? (
-            <div className="rounded-[8px] bg-secondary p-4 text-center text-[14px] text-foreground">
-              Reset instructions have been requested for <strong>{email}</strong>.
+            <div className="space-y-3 rounded-[8px] bg-secondary p-4 text-center text-[14px] text-foreground">
+              <p>
+                Reset instructions have been requested for <strong>{email}</strong>.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSent(false);
+                  setEmail("");
+                }}
+              >
+                Send to another email
+              </Button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -94,7 +107,14 @@ export default function ForgotPasswordPage() {
         </CardContent>
 
         <CardFooter className="justify-center">
-          <Link href="/login" className="text-sm font-semibold text-primary hover:underline">
+          <Link
+            href="/login"
+            onClick={() => {
+              setSent(false);
+              setEmail("");
+            }}
+            className="text-sm font-semibold text-primary hover:underline"
+          >
             Back to Login
           </Link>
         </CardFooter>
