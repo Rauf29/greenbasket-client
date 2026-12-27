@@ -1,5 +1,8 @@
+"use client";
+
 import { Leaf, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
+import { authClient, getDashboardPathByRole, SessionUser } from "@/lib/auth-client";
 
 function XLogoIcon() {
   return (
@@ -10,6 +13,10 @@ function XLogoIcon() {
 }
 
 export function Footer() {
+  const { data: session } = authClient.useSession();
+  const user = session?.user as SessionUser | undefined;
+  const dashboardPath = getDashboardPathByRole(user?.role);
+
   return (
     <footer className="mt-auto border-t border-border bg-card text-card-foreground">
       <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:px-8">
@@ -62,16 +69,33 @@ export function Footer() {
           <div>
             <h3 className="text-[14px] font-semibold text-foreground">Account</h3>
             <ul className="mt-3 space-y-2 text-[14px] text-muted-foreground">
-              <li>
-                <Link href="/login" className="hover:text-primary">
-                  Login
-                </Link>
-              </li>
-              <li>
-                <Link href="/register" className="hover:text-primary">
-                  Register
-                </Link>
-              </li>
+              {user ? (
+                <>
+                  <li>
+                    <Link href={dashboardPath} className="hover:text-primary">
+                      Dashboard
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={`${dashboardPath}/profile`} className="hover:text-primary">
+                      Profile
+                    </Link>
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>
+                    <Link href="/login" className="hover:text-primary">
+                      Login
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/register" className="hover:text-primary">
+                      Register
+                    </Link>
+                  </li>
+                </>
+              )}
               <li>
                 <Link href="/dashboard/customer/cart" className="hover:text-primary">
                   My Cart
