@@ -165,7 +165,7 @@ function AdminCategoriesBody() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="cat-file">Upload Image (Cloudinary, optional)</Label>
+            <Label htmlFor="cat-file">Upload Image (optional)</Label>
             <Input
               id="cat-file"
               type="file"

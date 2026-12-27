@@ -21,6 +21,7 @@ export function ProfileEditor() {
   const [profile, setProfile] = useState<UserProfileData | null>(null);
   const [name, setName] = useState("");
   const [image, setImage] = useState("");
+  const [photoUrlInput, setPhotoUrlInput] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -55,7 +56,7 @@ export function ProfileEditor() {
     e.preventDefault();
     setSaving(true);
     try {
-      let resolvedImage = image.trim();
+      let resolvedImage = photoUrlInput.trim() || image.trim();
       if (imageFile) {
         const fd = new FormData();
         fd.append("imageFile", imageFile);
@@ -74,6 +75,9 @@ export function ProfileEditor() {
         resolvedImage = upJson.data.url;
         setImage(resolvedImage);
         setImageFile(null);
+      } else if (photoUrlInput.trim()) {
+        setImage(resolvedImage);
+        setPhotoUrlInput("");
       }
 
       const res = await fetch(`${publicEnv.NEXT_PUBLIC_API_URL}/api/profile`, {
@@ -145,7 +149,7 @@ export function ProfileEditor() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="profile-file">Upload New Photo (Cloudinary)</Label>
+          <Label htmlFor="profile-file">Profile Photo</Label>
           <Input
             id="profile-file"
             type="file"
@@ -155,6 +159,7 @@ export function ProfileEditor() {
           />
           <ImagePreview
             file={imageFile}
+            url={photoUrlInput}
             alt="New profile photo preview"
             shape="circle"
             onClearFile={() => setImageFile(null)}
@@ -162,12 +167,12 @@ export function ProfileEditor() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="profile-image">Or Photo URL</Label>
+          <Label htmlFor="profile-image">Or Paste Photo URL (optional)</Label>
           <Input
             id="profile-image"
             type="url"
-            value={image}
-            onChange={(e) => setImage(e.target.value)}
+            value={photoUrlInput}
+            onChange={(e) => setPhotoUrlInput(e.target.value)}
             placeholder="https://example.com/avatar.jpg"
             className="h-11 rounded-[8px]"
           />

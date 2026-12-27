@@ -282,7 +282,7 @@ function AddProductBody() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="prod-image-file">Upload Image (Cloudinary)</Label>
+          <Label htmlFor="prod-image-file">Upload Product Image</Label>
           <Input
             id="prod-image-file"
             type="file"

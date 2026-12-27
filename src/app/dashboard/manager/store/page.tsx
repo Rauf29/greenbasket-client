@@ -189,7 +189,7 @@ function ManagerStoreBody() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="edit-image">New Image (Cloudinary)</Label>
+              <Label htmlFor="edit-image">New Product Image</Label>
               <Input
                 id="edit-image"
                 type="file"
