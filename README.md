@@ -4,8 +4,8 @@
 **GreenBasket** is a full-stack smart grocery marketplace and delivery web application built with Next.js App Router, TypeScript, Tailwind CSS, and shadcn/ui. Customers can browse neighborhood grocery stores, search and filter products, manage their cart, check out with Stripe Test Mode or Cash on Delivery, track order timelines, and consult a Gemini AI Grocery Assistant. Store Managers manage their assigned store's products, stock, and orders, while Administrators oversee stores, managers, categories, all orders, transactions, refunds, and platform settings.
 
 ## Live URL
-- **Live Site:** `<Add your deployed Vercel URL here>`
-- **API Server:** `<Add your deployed backend URL here>`
+- **Live Site:** https://greenbasket-tawny.vercel.app
+- **API Server:** https://greenbasket-server-azure.vercel.app
 
 ## Key Features
 - **Public Marketplace:** Responsive Navbar with auth state and dynamic cart count, 3-slide Hero section, Category tiles, Featured Products, Special Offers, Why Choose GreenBasket, How It Works, FAQ, Footer (with X logo), and Framer Motion viewport/hover animations.
